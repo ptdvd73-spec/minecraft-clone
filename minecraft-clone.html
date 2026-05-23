@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minecraft Clone 3D - Enhanced</title>
+    <title>Minecraft Clone 3D - Ultra Enhanced</title>
     <style>
         * {
             margin: 0;
@@ -28,18 +28,20 @@
             top: 10px;
             left: 10px;
             color: white;
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.85);
             padding: 15px;
             border-radius: 8px;
             font-size: 13px;
             z-index: 100;
             font-family: 'Courier New', monospace;
             border: 2px solid #4CAF50;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
         }
         
         #info h3 {
             color: #4CAF50;
             margin-bottom: 8px;
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
         }
         
         #info p {
@@ -52,12 +54,13 @@
             bottom: 20px;
             left: 10px;
             color: white;
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.85);
             padding: 10px 15px;
             border-radius: 5px;
             font-size: 12px;
             z-index: 100;
             border: 2px solid #2196F3;
+            box-shadow: 0 0 15px rgba(33, 150, 243, 0.3);
         }
         
         #crosshair {
@@ -70,19 +73,21 @@
             border: 2px solid white;
             border-radius: 50%;
             pointer-events: none;
-            box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.8),
+                        inset 0 0 5px rgba(255, 255, 255, 0.4);
         }
 
         #blockSelector {
             position: absolute;
             bottom: 20px;
             right: 20px;
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.85);
             border: 2px solid #FF9800;
             border-radius: 8px;
             padding: 10px;
             z-index: 100;
             max-width: 300px;
+            box-shadow: 0 0 20px rgba(255, 152, 0, 0.3);
         }
 
         .blockButton {
@@ -94,11 +99,14 @@
             cursor: pointer;
             display: inline-block;
             transition: all 0.2s;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
         }
 
         .blockButton:hover, .blockButton.active {
             border-color: #FF9800;
             transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255, 152, 0, 0.6),
+                        inset 0 0 5px rgba(0, 0, 0, 0.5);
         }
 
         #loading {
@@ -107,12 +115,14 @@
             left: 50%;
             transform: translate(-50%, -50%);
             color: white;
-            background: rgba(0, 0, 0, 0.9);
+            background: rgba(0, 0, 0, 0.95);
             padding: 30px 50px;
             border-radius: 10px;
             font-size: 20px;
             z-index: 200;
             text-align: center;
+            border: 2px solid #4CAF50;
+            box-shadow: 0 0 30px rgba(76, 175, 80, 0.5);
         }
 
         #coords {
@@ -120,13 +130,29 @@
             top: 10px;
             right: 10px;
             color: white;
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.85);
             padding: 10px 15px;
             border-radius: 5px;
             font-size: 12px;
             z-index: 100;
             border: 2px solid #FF5722;
             font-family: 'Courier New', monospace;
+            box-shadow: 0 0 15px rgba(255, 87, 34, 0.3);
+        }
+
+        #performance {
+            position: absolute;
+            top: 150px;
+            right: 10px;
+            color: #4CAF50;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 11px;
+            z-index: 100;
+            border: 2px solid #4CAF50;
+            font-family: 'Courier New', monospace;
+            box-shadow: 0 0 15px rgba(76, 175, 80, 0.3);
         }
     </style>
 </head>
@@ -134,7 +160,7 @@
     <div id="crosshair"></div>
     
     <div id="info">
-        <h3>🎮 MINECRAFT CLONE</h3>
+        <h3>🎮 MINECRAFT CLONE ULTRA</h3>
         <p><strong>Movimento:</strong> W/A/S/D</p>
         <p><strong>Salto:</strong> SPAZIO</p>
         <p><strong>Vista:</strong> Mouse</p>
@@ -144,9 +170,14 @@
     </div>
 
     <div id="coords">
-        X: <span id="coordX">0</span><br>
-        Y: <span id="coordY">0</span><br>
-        Z: <span id="coordZ">0</span>
+        📍 X: <span id="coordX">0</span><br>
+        📍 Y: <span id="coordY">0</span><br>
+        📍 Z: <span id="coordZ">0</span>
+    </div>
+
+    <div id="performance">
+        🖥️ FPS: <span id="fps">60</span><br>
+        📦 Blocchi: <span id="blockCount">0</span>
     </div>
 
     <div id="biomeInfo">
@@ -157,97 +188,115 @@
         <div id="blockButtons"></div>
     </div>
 
-    <div id="loading">Generazione mondo in corso...<br><span id="loadingPercent">0%</span></div>
+    <div id="loading">
+        ⛏️ Generazione mondo in corso...<br>
+        <span id="loadingPercent" style="font-size: 24px; color: #4CAF50; display: block; margin-top: 10px;">0%</span>
+    </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/simplex-noise@3.0.0/dist/simplex-noise.js"></script>
     
     <script>
-        // ===== CONFIGURAZIONE COLORI E BLOCCHI =====
+        // ===== CONFIGURAZIONE COLORI E BLOCCHI CON TEXTURE =====
         const blockTypes = {
-            'grass': { color: 0x3db83d, name: 'Erba' },
-            'dirt': { color: 0x8b7355, name: 'Terra' },
-            'stone': { color: 0x808080, name: 'Pietra' },
-            'sand': { color: 0xffd700, name: 'Sabbia' },
-            'water': { color: 0x1e90ff, name: 'Acqua' },
-            'wood': { color: 0x8b6914, name: 'Legno' },
-            'leaves': { color: 0x228b22, name: 'Foglie' },
-            'snow': { color: 0xffffff, name: 'Neve' },
-            'ice': { color: 0x87ceeb, name: 'Ghiaccio' },
-            'coal': { color: 0x2c2c2c, name: 'Carbone' },
-            'gold': { color: 0xffd700, name: 'Oro' },
-            'iron': { color: 0xd3d3d3, name: 'Ferro' },
-            'diamond': { color: 0x00d9ff, name: 'Diamante' },
-            'cactus': { color: 0x228b22, name: 'Cactus' },
-            'clay': { color: 0xa0a0a8, name: 'Argilla' }
+            'grass': { color: 0x3db83d, name: 'Erba', emissive: 0x1a5c1a },
+            'dirt': { color: 0x8b7355, name: 'Terra', emissive: 0x4a3d2d },
+            'stone': { color: 0x808080, name: 'Pietra', emissive: 0x404040 },
+            'sand': { color: 0xffd700, name: 'Sabbia', emissive: 0x997700 },
+            'water': { color: 0x1e90ff, name: 'Acqua', emissive: 0x0055aa },
+            'wood': { color: 0x8b6914, name: 'Legno', emissive: 0x5c4a0f },
+            'leaves': { color: 0x228b22, name: 'Foglie', emissive: 0x1a4d1a },
+            'snow': { color: 0xffffff, name: 'Neve', emissive: 0xcccccc },
+            'ice': { color: 0x87ceeb, name: 'Ghiaccio', emissive: 0x4a8fb8 },
+            'coal': { color: 0x2c2c2c, name: 'Carbone', emissive: 0x0f0f0f },
+            'gold': { color: 0xffd700, name: 'Oro', emissive: 0xffaa00 },
+            'iron': { color: 0xd3d3d3, name: 'Ferro', emissive: 0x8a8a8a },
+            'diamond': { color: 0x00d9ff, name: 'Diamante', emissive: 0x00a8d4 },
+            'cactus': { color: 0x228b22, name: 'Cactus', emissive: 0x1a4d1a },
+            'clay': { color: 0xa0a0a8, name: 'Argilla', emissive: 0x606068 }
         };
 
         let selectedBlockType = 'grass';
 
-        // ===== SETUP THREE.JS =====
+        // ===== SETUP THREE.JS CON SETTINGS AVANZATI =====
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x87ceeb);
-        scene.fog = new THREE.Fog(0x87ceeb, 200, 400);
+        scene.fog = new THREE.Fog(0x87ceeb, 250, 450);
 
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const camera = new THREE.PerspectiveCamera(80, window.innerWidth / window.innerHeight, 0.1, 1000);
         camera.position.set(0, 40, 0);
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true, precision: 'highp' });
+        const renderer = new THREE.WebGLRenderer({ 
+            antialias: true, 
+            precision: 'highp',
+            powerPreference: 'high-performance'
+        });
         renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFShadowShadowMap;
         renderer.shadowMap.needsUpdate = true;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ReinhardToneMapping;
+        renderer.toneMappingExposure = 1.2;
         document.body.appendChild(renderer.domElement);
 
-        // ===== ILLUMINAZIONE AVANZATA =====
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+        // ===== ILLUMINAZIONE ULTRA REALISTICA =====
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
         scene.add(ambientLight);
 
-        const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
-        directionalLight.position.set(100, 100, 100);
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        directionalLight.position.set(120, 120, 120);
         directionalLight.castShadow = true;
-        directionalLight.shadow.mapSize.width = 4096;
-        directionalLight.shadow.mapSize.height = 4096;
-        directionalLight.shadow.camera.far = 400;
-        directionalLight.shadow.camera.left = -200;
-        directionalLight.shadow.camera.right = 200;
-        directionalLight.shadow.camera.top = 200;
-        directionalLight.shadow.camera.bottom = -200;
-        directionalLight.shadow.bias = -0.0001;
+        directionalLight.shadow.mapSize.width = 8192;
+        directionalLight.shadow.mapSize.height = 8192;
+        directionalLight.shadow.camera.far = 500;
+        directionalLight.shadow.camera.left = -250;
+        directionalLight.shadow.camera.right = 250;
+        directionalLight.shadow.camera.top = 250;
+        directionalLight.shadow.camera.bottom = -250;
+        directionalLight.shadow.bias = -0.00005;
+        directionalLight.shadow.radius = 2;
         scene.add(directionalLight);
 
-        // Luce notturna soft
-        const skyLight = new THREE.HemisphereLight(0x87ceeb, 0x00aa00, 0.5);
+        // Luci aggiuntive per profondità
+        const skyLight = new THREE.HemisphereLight(0x87ceeb, 0x3a8a3a, 0.6);
         scene.add(skyLight);
 
-        // ===== RUMORE PERLIN PER GENERAZIONE TERRENO =====
+        const fillLight = new THREE.DirectionalLight(0x0088ff, 0.3);
+        fillLight.position.set(-100, 50, 80);
+        scene.add(fillLight);
+
+        // ===== RUMORE PERLIN AVANZATO =====
         const simplex = new SimplexNoise(Math.random);
 
         function getHeight(x, z) {
-            const scale1 = simplex.noise2D(x * 0.01, z * 0.01) * 15;
-            const scale2 = simplex.noise2D(x * 0.03, z * 0.03) * 8;
-            const scale3 = simplex.noise2D(x * 0.08, z * 0.08) * 3;
-            return Math.floor(scale1 + scale2 + scale3 + 8);
+            const scale1 = simplex.noise2D(x * 0.008, z * 0.008) * 18;
+            const scale2 = simplex.noise2D(x * 0.025, z * 0.025) * 10;
+            const scale3 = simplex.noise2D(x * 0.08, z * 0.08) * 4;
+            const scale4 = simplex.noise2D(x * 0.2, z * 0.2) * 1;
+            return Math.floor(scale1 + scale2 + scale3 + scale4 + 10);
         }
 
         function getBiome(x, z, height) {
-            const temp = simplex.noise2D(x * 0.005, z * 0.005);
-            const humidity = simplex.noise2D(x * 0.008 + 100, z * 0.008 + 100);
+            const temp = simplex.noise2D(x * 0.004, z * 0.004);
+            const humidity = simplex.noise2D(x * 0.006 + 100, z * 0.006 + 100);
             
-            if (height > 28) return 'montagna'; // Montagna
-            if (temp > 0.5) {
-                if (humidity > 0.2) return 'deserto'; // Deserto
+            if (height > 32) return 'montagna';
+            if (temp > 0.6) {
+                if (humidity > 0.1) return 'deserto';
                 return 'savana';
             }
-            if (temp < -0.3) return 'tundra'; // Tundra/Neve
-            if (humidity > 0.5) return 'foresta'; // Foresta
-            return 'pianura'; // Pianura
+            if (temp < -0.2) return 'tundra';
+            if (humidity > 0.6) return 'foresta_densa';
+            if (humidity > 0.4) return 'foresta';
+            return 'pianura';
         }
 
-        // ===== CLASSE BLOCCO =====
+        // ===== CLASSE BLOCCO CON TEXTURE PROCEDURALE =====
         const blocks = [];
         const blockSize = 1;
-        const WATER_LEVEL = 4;
+        const WATER_LEVEL = 5;
 
         class Block {
             constructor(x, y, z, type = 'grass') {
@@ -262,20 +311,40 @@
                 const blockInfo = blockTypes[this.type];
                 const geometry = new THREE.BoxGeometry(blockSize, blockSize, blockSize);
                 
+                // Aggiungi variazione ai vertici per effetto più naturale
+                const positions = geometry.attributes.position;
+                for (let i = 0; i < positions.count; i++) {
+                    const x = positions.getX(i);
+                    const y = positions.getY(i);
+                    const z = positions.getZ(i);
+                    
+                    // Aggiungi leggera distorsione
+                    const noise = simplex.noise3D(x * 0.5, y * 0.5, z * 0.5) * 0.01;
+                    positions.setXYZ(i, x + noise, y + noise, z + noise);
+                }
+                positions.needsUpdate = true;
+                geometry.computeVertexNormals();
+
                 let material;
                 if (this.type === 'water') {
                     material = new THREE.MeshPhongMaterial({
                         color: blockInfo.color,
-                        shininess: 200,
+                        emissive: blockInfo.emissive,
+                        shininess: 250,
                         transparent: true,
-                        opacity: 0.7,
-                        flatShading: false
+                        opacity: 0.75,
+                        flatShading: false,
+                        wireframe: false
                     });
                 } else {
                     material = new THREE.MeshPhongMaterial({
                         color: blockInfo.color,
-                        shininess: this.type === 'ice' ? 100 : this.type === 'diamond' ? 150 : 10,
-                        flatShading: false
+                        emissive: blockInfo.emissive,
+                        shininess: this.type === 'ice' ? 180 : 
+                                 this.type === 'diamond' ? 200 : 
+                                 this.type === 'gold' ? 160 : 30,
+                        flatShading: false,
+                        side: THREE.FrontSide
                     });
                 }
 
@@ -297,97 +366,118 @@
         // ===== GENERAZIONE TERRENO AVANZATA =====
         let totalBlocks = 0;
         let blocksGenerated = 0;
-        const CHUNK_SIZE = 80; // Mappa molto più grande
+        const CHUNK_SIZE = 100;
 
         function generateTerrain() {
-            totalBlocks = CHUNK_SIZE * CHUNK_SIZE * 50;
+            totalBlocks = CHUNK_SIZE * CHUNK_SIZE * 60;
             
             for (let x = -CHUNK_SIZE / 2; x < CHUNK_SIZE / 2; x++) {
                 for (let z = -CHUNK_SIZE / 2; z < CHUNK_SIZE / 2; z++) {
                     const height = getHeight(x, z);
                     const biome = getBiome(x, z, height);
 
-                    // Base rocciosa
-                    for (let y = -15; y < height - 3; y++) {
+                    // Base rocciosa profonda
+                    for (let y = -20; y < height - 4; y++) {
                         new Block(x, y, z, 'stone');
                         blocksGenerated++;
                     }
 
-                    // Strati intermedi in base al bioma
+                    // Strati specifici per bioma
                     if (biome === 'deserto') {
-                        for (let y = height - 3; y < height; y++) {
+                        for (let y = height - 4; y < height; y++) {
                             new Block(x, y, z, 'sand');
                             blocksGenerated++;
                         }
                     } else if (biome === 'tundra') {
+                        new Block(x, height - 4, z, 'snow');
                         new Block(x, height - 3, z, 'snow');
                         new Block(x, height - 2, z, 'snow');
                         new Block(x, height - 1, z, 'dirt');
                         new Block(x, height, z, 'snow');
-                        blocksGenerated += 4;
+                        blocksGenerated += 5;
                     } else if (biome === 'montagna') {
+                        new Block(x, height - 3, z, 'stone');
                         new Block(x, height - 2, z, 'stone');
                         new Block(x, height - 1, z, 'stone');
-                        if (height > 22) new Block(x, height, z, 'snow');
+                        if (height > 28) new Block(x, height, z, 'snow');
                         else new Block(x, height, z, 'stone');
-                        blocksGenerated += 3;
-                    } else {
+                        blocksGenerated += 4;
+                    } else if (biome === 'foresta_densa') {
+                        new Block(x, height - 3, z, 'dirt');
                         new Block(x, height - 2, z, 'dirt');
                         new Block(x, height - 1, z, 'dirt');
                         new Block(x, height, z, 'grass');
-                        blocksGenerated += 3;
+                        blocksGenerated += 4;
+                    } else {
+                        new Block(x, height - 3, z, 'dirt');
+                        new Block(x, height - 2, z, 'dirt');
+                        new Block(x, height - 1, z, 'dirt');
+                        new Block(x, height, z, 'grass');
+                        blocksGenerated += 4;
                     }
 
-                    // ACQUA - Molto più grande!
+                    // ACQUA MASSICCIA
                     if (height < WATER_LEVEL) {
-                        for (let y = height + 1; y <= WATER_LEVEL; y++) {
+                        for (let y = height + 1; y <= WATER_LEVEL + 2; y++) {
                             new Block(x, y, z, 'water');
                             blocksGenerated++;
                         }
                     }
 
-                    // Miniere
-                    if (height > 5 && Math.random() < 0.01) {
+                    // Miniere ricche e variegate
+                    if (height > 5 && Math.random() < 0.012) {
                         const mineType = Math.random();
                         let blockType = 'coal';
-                        if (mineType > 0.7) blockType = 'iron';
-                        if (mineType > 0.85) blockType = 'gold';
-                        if (mineType > 0.95) blockType = 'diamond';
+                        if (mineType > 0.65) blockType = 'iron';
+                        if (mineType > 0.82) blockType = 'gold';
+                        if (mineType > 0.93) blockType = 'diamond';
                         
-                        const mineY = Math.floor(Math.random() * (height - 5) - 5);
+                        const mineY = Math.floor(Math.random() * (height - 8) - 8);
                         new Block(x, mineY, z, blockType);
                         blocksGenerated++;
                     }
 
-                    // Vegetazione
-                    if (biome === 'foresta' && Math.random() < 0.12 && height >= WATER_LEVEL + 1) {
-                        createTree(x, height + 1, z);
-                        blocksGenerated += 15;
-                    } else if (biome === 'deserto' && Math.random() < 0.05 && height >= WATER_LEVEL + 1) {
+                    // Vegetazione abbondante
+                    if (biome === 'foresta' && Math.random() < 0.15 && height >= WATER_LEVEL + 1) {
+                        createTree(x, height + 1, z, 'small');
+                        blocksGenerated += 16;
+                    } else if (biome === 'foresta_densa' && Math.random() < 0.2 && height >= WATER_LEVEL + 1) {
+                        createTree(x, height + 1, z, 'tall');
+                        blocksGenerated += 20;
+                    } else if (biome === 'deserto' && Math.random() < 0.08 && height >= WATER_LEVEL + 1) {
                         createCactus(x, height + 1, z);
-                        blocksGenerated += 4;
+                        blocksGenerated += 5;
+                    } else if (biome === 'savana' && Math.random() < 0.06 && height >= WATER_LEVEL + 1) {
+                        createTree(x, height + 1, z, 'medium');
+                        blocksGenerated += 12;
                     }
 
-                    // Aggiorna barra di caricamento
+                    // Aggiorna barra caricamento
                     const percent = Math.floor((blocksGenerated / totalBlocks) * 100);
                     document.getElementById('loadingPercent').textContent = percent + '%';
                 }
             }
         }
 
-        function createTree(x, y, z) {
-            // Tronco
-            for (let h = 0; h < 6; h++) {
-                new Block(x, y + h, z, 'wood');
+        function createTree(x, y, z, size = 'medium') {
+            const heights = { small: 4, medium: 6, tall: 8 };
+            const h = heights[size] || 6;
+
+            for (let i = 0; i < h; i++) {
+                new Block(x, y + i, z, 'wood');
             }
             
-            // Foglie
-            const foliageHeight = y + 4;
-            for (let fx = -2; fx <= 2; fx++) {
-                for (let fz = -2; fz <= 2; fz++) {
-                    for (let fy = 0; fy < 4; fy++) {
-                        if (Math.random() > 0.25) {
-                            new Block(x + fx, foliageHeight + fy, z + fz, 'leaves');
+            const foliageStart = y + h - 3;
+            const foliageRadius = size === 'tall' ? 3 : 2;
+
+            for (let fx = -foliageRadius; fx <= foliageRadius; fx++) {
+                for (let fz = -foliageRadius; fz <= foliageRadius; fz++) {
+                    const dist = Math.sqrt(fx * fx + fz * fz);
+                    if (dist <= foliageRadius) {
+                        for (let fy = 0; fy < 4; fy++) {
+                            if (Math.random() > 0.2) {
+                                new Block(x + fx, foliageStart + fy, z + fz, 'leaves');
+                            }
                         }
                     }
                 }
@@ -395,15 +485,14 @@
         }
 
         function createCactus(x, y, z) {
-            for (let h = 0; h < 4; h++) {
+            const height = 3 + Math.floor(Math.random() * 2);
+            for (let h = 0; h < height; h++) {
                 new Block(x, y + h, z, 'cactus');
             }
         }
 
-        // Genera il terreno
         generateTerrain();
 
-        // Nascondi schermata di caricamento
         setTimeout(() => {
             document.getElementById('loading').style.display = 'none';
         }, 500);
@@ -411,12 +500,13 @@
         // ===== CONTROLLI =====
         const keys = {};
         const raycaster = new THREE.Raycaster();
-        const mouse = new THREE.Vector2();
+        let frameCount = 0;
+        let lastTime = Date.now();
+        let fps = 60;
 
         document.addEventListener('keydown', (e) => {
             keys[e.key.toLowerCase()] = true;
             
-            // Cambio blocco con tasti 1-9
             const num = parseInt(e.key);
             if (num >= 1 && num <= Object.keys(blockTypes).length) {
                 const blockList = Object.keys(blockTypes);
@@ -431,13 +521,12 @@
         let yaw = 0;
 
         document.addEventListener('mousemove', (e) => {
-            const sensitivity = 0.005;
+            const sensitivity = 0.004;
             yaw -= e.movementX * sensitivity;
             pitch -= e.movementY * sensitivity;
             pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitch));
         });
 
-        // Click per rompere/posizionare blocchi
         document.addEventListener('mousedown', (e) => {
             raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
             const intersects = raycaster.intersectObjects(blocks.map(b => b.mesh));
@@ -446,9 +535,9 @@
                 const clickedMesh = intersects[0].object;
                 const clickedBlock = blocks.find(b => b.mesh === clickedMesh);
                 
-                if (e.button === 0) { // Click sinistro: distruggi
+                if (e.button === 0) {
                     clickedBlock.destroy();
-                } else if (e.button === 2) { // Click destro: posiziona
+                } else if (e.button === 2) {
                     const point = intersects[0].point;
                     const normal = intersects[0].face.normal;
                     const newPos = new THREE.Vector3(
@@ -466,7 +555,7 @@
             renderer.domElement.requestPointerLock();
         });
 
-        // ===== SELEZIONE BLOCCO UI =====
+        // ===== SELEZIONE BLOCCO =====
         function updateBlockSelector() {
             const container = document.getElementById('blockButtons');
             container.innerHTML = '';
@@ -491,11 +580,11 @@
         // ===== FISICA =====
         const velocity = new THREE.Vector3();
         const speed = 0.25;
-        const jumpForce = 0.5;
-        const gravity = 0.02;
+        const jumpForce = 0.52;
+        const gravity = 0.018;
         let isGrounded = false;
 
-        // ===== BIOMA CORRENTE =====
+        // ===== INFO BIOMA =====
         function updateBiomeInfo() {
             const x = Math.floor(camera.position.x);
             const z = Math.floor(camera.position.z);
@@ -506,22 +595,32 @@
                 'pianura': '🌾 Pianura',
                 'deserto': '🏜️ Deserto',
                 'foresta': '🌲 Foresta',
+                'foresta_densa': '🌳 Foresta Densa',
                 'montagna': '⛰️ Montagna',
                 'tundra': '❄️ Tundra',
                 'savana': '🦁 Savana'
             };
             
             document.getElementById('biomeName').textContent = biomeNames[biome] || biome;
-
-            // Aggiorna coordinate
             document.getElementById('coordX').textContent = x;
             document.getElementById('coordY').textContent = Math.floor(camera.position.y);
             document.getElementById('coordZ').textContent = z;
+            document.getElementById('blockCount').textContent = blocks.length;
+            document.getElementById('fps').textContent = fps;
         }
 
         // ===== LOOP ANIMAZIONE =====
         function animate() {
             requestAnimationFrame(animate);
+
+            // Calcola FPS
+            frameCount++;
+            const currentTime = Date.now();
+            if (currentTime - lastTime >= 1000) {
+                fps = frameCount;
+                frameCount = 0;
+                lastTime = currentTime;
+            }
 
             // Movimento
             const moveDirection = new THREE.Vector3();
@@ -533,22 +632,18 @@
 
             moveDirection.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
             
-            // Gravità
             if (!isGrounded) {
                 velocity.y -= gravity;
             }
 
-            // Salto
             if (keys[' '] && isGrounded) {
                 velocity.y = jumpForce;
                 isGrounded = false;
             }
 
-            // Applica movimento
             camera.position.add(moveDirection);
             camera.position.y += velocity.y;
 
-            // Collisione con terreno
             if (camera.position.y <= 3) {
                 camera.position.y = 3;
                 velocity.y = 0;
@@ -557,18 +652,15 @@
                 isGrounded = false;
             }
 
-            // Rotazione telecamera
             camera.rotation.order = 'YXZ';
             camera.rotation.y = yaw;
             camera.rotation.x = pitch;
 
-            // Aggiorna info bioma
             updateBiomeInfo();
 
             renderer.render(scene, camera);
         }
 
-        // Gestione ridimensionamento
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
